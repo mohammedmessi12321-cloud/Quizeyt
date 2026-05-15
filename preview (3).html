@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Quiz Pro Ultimate</title>
+
+<!-- Telegram -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!-- Monetag -->
+<script src='//libtl.com/sdk.js' data-zone='11007342' data-sdk='show_11007342'></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: radial-gradient(circle at top, #0b0b0b, #000);
+  color:#fff;
+  text-align:center;
+}
+
+h2{
+  color:#ff6a00;
+  text-shadow:0 0 12px #ff6a00;
+}
+
+.container{
+  padding:20px;
+}
+
+.card{
+  background: rgba(20,20,20,0.9);
+  padding:20px;
+  border-radius:18px;
+  margin-top:10px;
+  border:1px solid #ff6a00;
+  box-shadow:0 0 15px rgba(255,106,0,0.4);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.03);
+}
+
+.btn{
+  background: linear-gradient(45deg,#ff6a00,#ff3d00);
+  color:#fff;
+  font-weight:bold;
+}
+
+.coins{
+  font-size:18px;
+  margin:10px;
+  color:#00ff6a;
+  font-weight:bold;
+  text-shadow:0 0 10px #00ff6a;
+}
+
+.msg{
+  margin:10px;
+  font-weight:bold;
+  color:#ff3d3d;
+  text-shadow:0 0 10px #ff3d3d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🧠🎮 سؤال</h2>
+
+  <div class="coins">صحيح👍✔: <span id="coins">0</span></div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="card">
+    <h3 id="question">...</h3>
+    <div id="answers"></div>
+  </div>
+</div>
+
+<script>
+let coins = 0;
+let current = 0;
+
+const quiz = [
+  {q:"عاصمة المغرب؟",a:["الرباط","فاس","مراكش"],c:0},
+  {q:"أكبر محيط في العالم؟",a:["الأطلسي","الهندي","الهادئ"],c:2},
+  {q:"عدد القارات؟",a:["5","6","7"],c:2},
+  {q:"أسرع حيوان بري؟",a:["الفهد","الأسد","الذئب"],c:0},
+  {q:"أكبر كوكب في المجموعة الشمسية؟",a:["الأرض","المشتري","المريخ"],c:1},
+  {q:"عملة المغرب؟",a:["دينار","درهم","ريال"],c:1},
+  {q:"لغة البرازيل الرسمية؟",a:["الإسبانية","البرتغالية","الإنجليزية"],c:1},
+  {q:"عدد أيام السنة؟",a:["365","360","366"],c:0},
+  {q:"أقرب كوكب للشمس؟",a:["عطارد","الزهرة","الأرض"],c:0},
+  {q:"عدد الدول العربية؟",a:["20","22","25"],c:1},
+
+  {q:"أطول نهر في العالم؟",a:["النيل","الأمازون","الفرات"],c:1},
+  {q:"أكبر قارة؟",a:["أفريقيا","آسيا","أوروبا"],c:1},
+  {q:"رمز الذهب الكيميائي؟",a:["Au","Ag","Go"],c:0},
+  {q:"غاز التنفس؟",a:["CO2","O2","H2"],c:1},
+  {q:"أصغر دولة في العالم؟",a:["الفاتيكان","موناكو","البحرين"],c:0},
+  {q:"عدد الحواس عند الإنسان؟",a:["5","6","7"],c:0},
+  {q:"أول إنسان على القمر؟",a:["يوري جاجارين","نيل أرمسترونغ","باز ألدرين"],c:1},
+  {q:"أكبر بحر في العالم؟",a:["المتوسط","الفلبيني","الأحمر"],c:1},
+  {q:"أسرع كوكب دوراناً؟",a:["المشتري","الأرض","المريخ"],c:0},
+  {q:"لغة القرآن الكريم؟",a:["العربية","الإنجليزية","الفارسية"],c:0},
+
+  {q:"عدد الأسنان عند الإنسان البالغ؟",a:["28","32","30"],c:1},
+  {q:"دولة الأهرامات؟",a:["المغرب","مصر","العراق"],c:1},
+  {q:"عملة الولايات المتحدة؟",a:["يورو","دولار","ين"],c:1},
+  {q:"أكبر دولة في العالم مساحة؟",a:["روسيا","كندا","الصين"],c:0},
+  {q:"أصغر قارة؟",a:["أوروبا","أستراليا","آسيا"],c:1},
+  {q:"حيوان لا ينام؟",a:["الدلفين","الأسد","الفيل"],c:0},
+  {q:"رمز الماء؟",a:["O2","H2O","CO2"],c:1},
+  {q:"لون الدم؟",a:["أحمر","أزرق","أخضر"],c:0},
+  {q:"عدد كواكب المجموعة الشمسية؟",a:["7","8","9"],c:1},
+
+  {q:"نبي سفينة نوح؟",a:["نوح","موسى","عيسى"],c:0},
+  {q:"أطول جبل في العالم؟",a:["إيفرست","أطلس","كليمنجارو"],c:0},
+  {q:"أسرع طائر؟",a:["النسر","الشاهين","البومة"],c:1},
+  {q:"دولة برج إيفل؟",a:["إيطاليا","فرنسا","ألمانيا"],c:1},
+  {q:"أكبر محيط؟",a:["الهادئ","الأطلسي","الهندي"],c:0},
+  {q:"غاز تمتصه النباتات؟",a:["O2","CO2","H2"],c:1},
+  {q:"لغة اليابان؟",a:["الكورية","اليابانية","الصينية"],c:1},
+  {q:"عدد أيام فبراير العادي؟",a:["28","29","30"],c:0},
+  {q:"أكبر مدينة في المغرب؟",a:["الرباط","الدار البيضاء","طنجة"],c:1},
+  {q:"أول شهر في السنة؟",a:["يناير","فبراير","مارس"],c:0},
+
+  {q:"أسرع إنترنت؟",a:["4G","5G","3G"],c:1},
+  {q:"عملة اليابان؟",a:["ين","دولار","وون"],c:0},
+  {q:"أكبر صحراء في العالم؟",a:["ساهارا","غوبي","أتاكاما"],c:0},
+  {q:"حاسة الشم؟",a:["الأنف","العين","الأذن"],c:0},
+  {q:"أقوى عضلة في الجسم؟",a:["القلب","اليد","الساق"],c:0},
+  {q:"عدد أرجل العنكبوت؟",a:["6","8","10"],c:1},
+  {q:"دولة الساموراي؟",a:["الصين","اليابان","كوريا"],c:1},
+  {q:"أكبر قارة سكاناً؟",a:["أفريقيا","آسيا","أوروبا"],c:1},
+  {q:"رمز الحديد؟",a:["Fe","Ir","In"],c:0},
+  {q:"أطول نهر في العالم (جدلاً)؟",a:["النيل","الأمازون","المسيسيبي"],c:0},
+
+  {q:"أسرع مخلوق بحري؟",a:["القرش","أبو سيف","الحوت"],c:1},
+  {q:"عدد كروموسومات الإنسان؟",a:["46","44","48"],c:0},
+  {q:"أخف عنصر؟",a:["الهيدروجين","الأكسجين","الكربون"],c:0},
+  {q:"أكبر دولة في أفريقيا؟",a:["الجزائر","مصر","المغرب"],c:0},
+  {q:"عاصمة فرنسا؟",a:["باريس","ليون","مارسيليا"],c:0},
+  {q:"عدد أصابع اليد؟",a:["5","4","6"],c:0},
+  {q:"أقرب نجم للأرض؟",a:["الشمس","القمر","المريخ"],c:0},
+  {q:"أكبر جزيرة في العالم؟",a:["غرينلاند","مدغشقر","أستراليا"],c:0},
+  {q:"لغة تركيا؟",a:["التركية","العربية","الفارسية"],c:0},
+  {q:"أكبر كوكب غازي؟",a:["زحل","المشتري","نبتون"],c:1},
+
+  {q:"أول مسجد في الإسلام؟",a:["قباء","الحرام","الأقصى"],c:0},
+  {q:"أطول حيوان عمرًا؟",a:["السلحفاة","الفيل","الحوت"],c:0},
+  {q:"رمز الصوديوم؟",a:["Na","So","Sd"],c:0},
+  {q:"سرعة الضوء؟",a:["300,000 كم/ث","150,000","1000"],c:0},
+  {q:"أكبر دولة عربية؟",a:["الجزائر","السعودية","السودان"],c:0},
+  {q:"عاصمة إيطاليا؟",a:["روما","ميلانو","نابولي"],c:0},
+  {q:"عدد الحروف العربية؟",a:["26","28","30"],c:1},
+  {q:"أكبر جبل في أفريقيا؟",a:["كليمنجارو","أطلس","إيفرست"],c:0},
+  {q:"حاسة الكلاب الأقوى؟",a:["السمع","الشم","النظر"],c:1},
+  {q:"رمز الأكسجين؟",a:["O","Ox","Og"],c:0},
+
+  {q:"أسرع سيارة؟",a:["بوغاتي","فيراري","BMW"],c:0},
+  {q:"أكبر دولة في أوروبا؟",a:["فرنسا","روسيا","ألمانيا"],c:1},
+  {q:"عملة الصين؟",a:["ين","يوان","دولار"],c:1},
+  {q:"الحرب العالمية الأولى بدأت؟",a:["1914","1920","1900"],c:0},
+  {q:"أكبر بحيرة؟",a:["قزوين","فيكتوريا","طبرية"],c:0},
+  {q:"عدد القارات؟",a:["7","6","5"],c:0},
+  {q:"أسرع إنسان؟",a:["بولت","علي","محمد"],c:0},
+  {q:"أكبر حيوان بري؟",a:["الفيل","الأسد","الزرافة"],c:0},
+  {q:"رمز الذهب؟",a:["Au","Ag","Go"],c:0},
+
+  {q:"عدد الكواكب؟",a:["8","9","7"],c:0},
+  {q:"أكبر محيط؟",a:["الهادئ","الأطلسي","الهندي"],c:0},
+  {q:"أقرب كوكب للأرض؟",a:["الزهرة","المريخ","عطارد"],c:0},
+  {q:"أكبر بحر؟",a:["الفلبيني","الأحمر","المتوسط"],c:0},
+  {q:"عدد دول العالم تقريباً؟",a:["195","180","210"],c:0}
+];
+
+// ---------------- UI ----------------
+function loadQuestion(){
+  let q = quiz[current];
+  document.getElementById("question").innerText = q.q;
+
+  let html = "";
+  q.a.forEach((ans,i)=>{
+    html += `<button class="btn" onclick="check(${i})">${ans}</button>`;
+  });
+
+  document.getElementById("answers").innerHTML = html;
+}
+
+function showMsg(text){
+  document.getElementById("msg").innerText = text;
+  setTimeout(()=>document.getElementById("msg").innerText="",2000);
+}
+
+function check(i){
+  let q = quiz[current];
+
+  if(i === q.c){
+    showMsg("🟢 صحيح → شاهد إعلان");
+    showAd(true);
+  }else{
+    showMsg("🔴 خطأ → شاهد إعلان");
+    showAd(false);
+  }
+}
+
+function next(){
+  current++;
+  if(current >= quiz.length){
+    alert("🎉 انتهت اللعبة! Coins: "+coins);
+    current = 0;
+  }
+  loadQuestion();
+}
+
+// ---------------- ADS ----------------
+function showAd(isCorrect){
+  show_11007342().then(()=>{
+    coins += isCorrect ? 10 : 5;
+    document.getElementById("coins").innerText = coins;
+    next();
+  }).catch(()=>{
+    next();
+  });
+}
+
+// ⏱️ إعلان كل 15 ثانية
+setInterval(()=>{
+  show_11007342().catch(()=>{});
+},15000);
+
+loadQuestion();
+</script>
+
+<!-- 🌐 SOCIAL MEDIA HORIZONTAL FOOTER -->
+<div style="
+  margin-top:30px;
+  padding:20px;
+  background:#0a0a0a;
+  border-top:2px solid #ff6a00;
+  text-align:center;
+">
+
+  <h3 style="color:#ff6a00; margin-bottom:15px; text-shadow:0 0 10px #ff6a00;">
+    🌐 تابعنا
+  </h3>
+
+  <div style="
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+  ">
+
+    <a href="https://www.facebook.com/MohammedElBaraoigui/" target="_blank" style="
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      background:#1877F2;
+      color:#fff;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    ">📘 Facebook</a>
+
+    <a href="https://www.tiktok.com/@mohammedelbaraoigui" target="_blank" style="
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      background:#000;
+      color:#fff;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+      border:1px solid #333;
+    ">🎵 TikTok</a>
+
+    <a href="https://www.instagram.com/mohammedelbaraoigui/" target="_blank" style="
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+      color:#fff;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    ">📸 Instagram</a>
+
+    <a href="https://wa.me/212663238271" target="_blank" style="
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      background:#25D366;
+      color:#fff;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    ">💬 WhatsApp</a>
+
+    <a href="https://elbaraoiguimohamed.blogspot.com" target="_blank" style="
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      background:#ff3d00;
+      color:#fff;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:bold;
+    ">🌍 Website</a>
+
+  </div>
+</div>
+
+</body>
+</html>
